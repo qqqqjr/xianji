@@ -1,0 +1,39 @@
+# 色纱缺陷检测配置（按现场情况调整阈值）
+
+camera:
+  source: 0          # OpenCV 设备索引；运行时也可用 --source 覆盖
+  width: 1280
+  height: 720
+  fps: 30
+  roi: null          # 只检测画面中某块区域 [x, y, w, h]；null 为整幅
+  reconnect_retry: 5 # 相机掉线后最多重连次数（长时间运行防护）
+  reconnect_delay: 1.0  # 每次重连前等待秒数
+
+preprocess:
+  enable_white_balance: false   # 灰度世界白平衡，光源有色偏时打开
+  gaussian_blur: 3              # 奇数，0 关闭，用于抑制噪点
+
+background:
+  image: null                   # 无纱背景图路径（最佳）；留 null 则自动估计
+  method: border                # border: 边缘环带中值(目标可占大画面)；global: 全局中值(仅稀疏纱带)
+  border_ratio: 0.08            # 边缘环带占宽/高的比例
+  fg_threshold: 25.0            # 与背景的 LAB 距离阈值，超过即判为色纱（现场背景均匀可控时可降到 12~15 提高灵敏度）
+
+yarn:
+  min_area: 2000                # 色纱最小像素面积
+  min_aspect: 1.0               # 长宽比下限；1.0=不过滤(整只纱筒/块状)。检测流水线细长纱带时可设 3.0
+  close_kernel: 5               # 前景闭运算核，填补断裂
+  open_kernel: 3                # 前景开运算核，去小噪点
+
+defect:
+  exclude_bright_dl: 15.0       # 比参考色亮 ΔL 超过此值的像素（白色筒芯/高光/褶皱亮边）不判缺陷；0 关闭
+  min_defect_area: 300          # “比较大的”缺陷最小像素面积
+  defect_de_thr: 15.0           # 像素与参考色 LAB 距离，超过即候选缺陷
+  min_defect_de: 12.0           # 缺陷块“均值 ΔE”需超过此值，滤除噪声小块
+  spot_dab_thr: 10.0            # 色度(a,b)偏差 -> 斑点
+  stain_dl_thr: 12.0            # L* 下降量 -> 污渍（变暗）
+  color_diff_min_ratio: 0.10    # 色差段至少占纱带长度的比例（过滤小斑点误报）
+
+output:
+  verbose: true                 # 控制台打印 LAB/判定
+  heartbeat: 10.0               # 正常PASS时每隔多少秒打印一次心跳；0 关闭（防刷屏）

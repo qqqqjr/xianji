@@ -1,0 +1,5 @@
+# Python 3.15 上：numpy 2.4.6 / pillow 12.2.0 没有 cp315 轮子，必须用下面这两个下限
+opencv-python==4.13.0.92
+numpy>=2.5.2
+pillow>=12.3
+pyserial==3.5

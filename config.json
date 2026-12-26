@@ -1,0 +1,181 @@
+{
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "backend": "dshow",
+    "fourcc": "MJPG",
+    "process_width": 640,
+    "auto_wb": true,
+    "auto_exposure": true,
+    "exposure": null,
+    "controls": {}
+  },
+  "vision": {
+    "roi": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "diff_threshold": 45,
+    "green_hue": [
+      35,
+      95
+    ],
+    "green_sat_min": 70,
+    "min_area_ratio": 0.0015,
+    "min_area_px": 900,
+    "max_area_ratio": 0.45,
+    "min_brightness": 20,
+    "core_erode": 3,
+    "delta_e_max": 25.0,
+    "min_saturation": 0,
+    "auto_capture_bg": true,
+    "vote_frames": 3,
+    "collect_ms": 1500
+  },
+  "colors": [
+    {
+      "name": "白色",
+      "rgb": [
+        235,
+        235,
+        232
+      ]
+    },
+    {
+      "name": "黑色",
+      "rgb": [
+        28,
+        28,
+        30
+      ]
+    },
+    {
+      "name": "红色",
+      "rgb": [
+        190,
+        45,
+        50
+      ]
+    },
+    {
+      "name": "蓝色",
+      "rgb": [
+        45,
+        70,
+        160
+      ]
+    }
+  ],
+  "plc": {
+    "port": "COM3",
+    "baud": 19200,
+    "bytesize": 8,
+    "parity": "N",
+    "stopbits": 1,
+    "slave_id": 16,
+    "timeout_s": 0.3,
+    "poll_ms": 100,
+    "trigger": {
+      "address": 800,
+      "mode": "flag",
+      "lane_mode": "shared",
+      "lane_count": 4,
+      "lane_names": [
+        "1号料道",
+        "2号料道",
+        "3号料道",
+        "4号料道"
+      ],
+      "lane": "1号料道"
+    },
+    "result_write": {
+      "enabled": false,
+      "lane_address": 810,
+      "pulse_ms": 0
+    }
+  },
+  "link": {
+    "inbound": {
+      "mode": "http_poll",
+      "port": 8088,
+      "path": "/api/lane",
+      "lane_field": "lane",
+      "order_field": "production_no",
+      "color_field": "",
+      "channel_field": "channel",
+      "poll_url": "http://127.0.0.1:8101/api/v1/color-sort/poll",
+      "items_path": "",
+      "poll_ms": 200,
+      "timeout_s": 2.0,
+      "headers": {
+        "X-ERP-KEY": "YOUR-ERP-KEY"
+      }
+    },
+    "outbound": {
+      "enabled": true,
+      "url": "http://127.0.0.1:8101/api/v1/color-sort/result",
+      "method": "POST",
+      "timeout_s": 2.0,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ERP-KEY": "YOUR-ERP-KEY"
+      },
+      "lab_round": true,
+      "on_no_measure": "ng",
+      "execution_map": {
+        "PASS": "OK",
+        "FAIL": "NG",
+        "NO_YARN": "OK"
+      },
+      "fields": {
+        "lane": "lane",
+        "lab": "lab",
+        "execution": "execution",
+        "lane_name": "",
+        "rgb": "",
+        "defect": "",
+        "defect_types": "",
+        "order_no": "",
+        "time": ""
+      }
+    }
+  },
+  "defect": {
+    "enabled": true,
+    "inspect": {
+      "preprocess": {
+        "enable_white_balance": false,
+        "gaussian_blur": 3
+      },
+      "background": {
+        "image": null,
+        "method": "border",
+        "border_ratio": 0.08,
+        "fg_threshold": 25.0
+      },
+      "yarn": {
+        "min_area": 2000,
+        "min_aspect": 1.0,
+        "close_kernel": 5,
+        "open_kernel": 3
+      },
+      "defect": {
+        "exclude_bright_dl": 15.0,
+        "min_defect_area": 300,
+        "defect_de_thr": 15.0,
+        "min_defect_de": 12.0,
+        "spot_dab_thr": 10.0,
+        "stain_dl_thr": 12.0,
+        "color_diff_min_ratio": 0.1
+      }
+    }
+  },
+  "log": {
+    "dir": "logs",
+    "csv": true
+  }
+}

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# 临时调试目录与日志
+_scratch/
+*.log
+logs/
+检查/out/
+selfcheck_last.jpg
+
+# 第三方/下载的二进制文件
+*.zip
+*.whl
+*.exe
+摄像头播放程序/
